@@ -1,0 +1,22 @@
+{
+  "_comment": "Template for config/local/setup.json -- copy this file to config/local/setup.json and fill in your own values. That file is gitignored (never committed); this .example file is the only copy tracked in git.",
+
+  "account_number": "YOUR_ROBINHOOD_ACCOUNT_NUMBER",
+
+  "starting_capital_usd": 0.00,
+  "starting_capital_usd_note": "Net deposits minus withdrawals. Kept for reference (still read by tasks/MONITOR_TASK.md's starting_capital_usd_confirmed_by_deposit precondition) -- update by hand after each deposit/withdrawal. Not the loss_limits basis, which uses the account's live total_value instead -- see config/strategies/momentum_trade_rules.json's loss_limits.note. Recommended: start with no more than $25,000 in this account, regardless of your real net worth -- this is an autonomous agent placing real orders against mechanical rules you haven't yet watched run for yourself; size it like a pilot, not your whole portfolio, and only grow it once you trust the output.",
+
+  "universe": {
+    "long_watchlist": ["AAPL", "MSFT", "GOOG"],
+    "long_watchlist_note": "A fixed array of symbols you want to trade -- edit by hand, no Robinhood watchlist needed. Replace with your own picks; this example list is illustrative, not a recommendation.",
+
+    "min_avg_daily_volume": 1000000,
+    "min_market_cap_usd": 10000000000,
+    "min_market_cap_usd_note": "Large-cap-only floor, shared by both sleeves. Review these thresholds -- the defaults here are illustrative, not a recommendation."
+  },
+
+  "wash_sale_avoidance": {
+    "linked_accounts": ["YOUR_ROBINHOOD_ACCOUNT_NUMBER"],
+    "linked_accounts_note": "Every Robinhood account number you personally control, not just the one this pipeline trades -- the IRS wash-sale rule applies per taxpayer across ALL accounts. If this is genuinely the only account you trade in, a single-entry list (just this account's number) is enough."
+  }
+}

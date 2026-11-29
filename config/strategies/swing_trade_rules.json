@@ -1,0 +1,169 @@
+{
+  "_comment": "Swing/short-term sleeve of RenwayAiLab -- runs ALONGSIDE (not instead of) config/strategies/momentum_trade_rules.json's momentum strategy, in the SAME live Robinhood account. Claude's reasoning/signal-detection step may NEVER override these values. Any proposed trade that violates a rule here must be rejected before it reaches review_equity_order, with no exceptions. See tasks/SWING_TASK.md.",
+
+  "account_number_note": "See config/local/setup.json's account_number -- the same real account momentum trades.",
+  "starting_capital_usd_confirmed_by_deposit": true,
+  "starting_capital_usd_confirmed_by_deposit_note": "Vestigial live-order precondition from this sleeve's original launch (this sleeve no longer declares its own starting_capital_usd). Both sizing and loss-limit calcs use the account's live get_portfolio.total_value instead -- config/local/setup.json's starting_capital_usd dollar figure itself is no longer read by either; this boolean flag is unrelated to that figure. Left in place since tasks/SWING_TASK.md's live-order gate still checks it explicitly; do not flip it false without an explicit operator decision.",
+
+  "capital_allocation_note": "This sleeve sizes off the SAME real get_portfolio.total_value basis and the SAME config/strategies/momentum_trade_rules.json conviction_pct/max_position_pct_of_account/min_cash_buffer_pct tables as momentum -- see position_sizing below's unified_sizing_note for the mechanics, and that file's own capital_allocation_note for the full cross-sleeve picture. config/strategies/momentum_trade_rules.json's position_sizing.new_position_max_pct_of_account (single canonical value, not duplicated here) caps any brand-new position in EITHER sleeve at 12.5% of the real account value -- inert under the tighter 8% ceiling, left as a backstop. Cash-start for both sleeves is raw live get_portfolio.cash directly -- no reservation carve-out between sleeves.",
+
+  "execution": {
+    "mode": "dry_run",
+    "note": "Claude must never change this value itself, and must refuse to place live orders while mode is 'dry_run'. Fully independent of config/strategies/momentum_trade_rules.json's own execution.mode -- the two sleeves can be live/dry_run independently of each other.",
+    "dry_run_min_cycles_before_live": 5,
+    "dry_run_min_cycles_note": "Counts Step 0.5's raw dry_run cycle_summary lines in this sleeve's own trade log -- a fresh deployment starts this count at 0, so the live-order gate stays closed for the first 5 cycles regardless of signal strength."
+  },
+
+  "day_trade_tracking": {
+    "enabled": true,
+    "note": "INFORMATIONAL ONLY -- does not block anything. FINRA Rule 4210 eliminated the Pattern Day Trader framework (day-trade-count classification, $25,000 equity threshold) effective 2026-06-04, replacing it with 'intraday margin deficit' (IMD) monitoring that only applies to borrowed-margin buying power beyond account equity. This pipeline never borrows on margin -- every buy is sized against actual available cash via position_sizing.py's cash-buffer check, which already prevents any deficit -- so no day-trade-count guard is needed here. This block exists purely so the operator can see same-day round-trip activity in logs/reports; should not be revived as a hard block without a fresh regulatory check.",
+    "account_wide": true,
+    "account_wide_note": "Scans BOTH logs/jsonl/momentum/trade_log.jsonl and logs/jsonl/swing/trade_log_swing.jsonl for visibility -- same account_number, so a round trip in either sleeve is part of the same account's activity even though neither is gated on it.",
+    "lookback_business_days": 5
+  },
+
+  "universe": {
+    "long_watchlist_note": "Reuses config/local/setup.json's universe.long_watchlist fixed array directly (single canonical copy, gitignored/per-deployment, not duplicated here, same pattern as market_calendar) -- a plain array now, no longer a live Robinhood watchlist; pull fresh each cycle, it only changes when a human edits that array by hand.",
+    "supplementary_scan_max_candidates": 15,
+    "supplementary_scan_note": "Same Yahoo-gainers WebFetch sourcing as config/strategies/momentum_trade_rules.json's own copy (https://finance.yahoo.com/markets/stocks/gainers/?count=100&offset=0) -- see that file's supplementary_scan_note for the two hard-won operational rules (step-by-step reasoning phrasing required; count must stay at 100, not raised further) and tasks/MOMENTUM_SCAN_TASK.md Step 1 / tasks/SWING_TASK.md Step 2a.1 for the exact procedure. Additive to long_watchlist, never sharing slots with it; pre-filtered by THIS file's own min_market_cap_usd AND min_avg_daily_volume as a best-effort optimization only -- the real get_equity_fundamentals-based filters below still run in full. Capped separately at this many candidates (15, lower than momentum's 25).",
+    "short_etf_whitelist": [],
+    "short_etf_whitelist_note": "DISABLED -- short-side trading via inverse ETFs added enough whipsaw risk during the dry-run trial that it wasn't worth carrying into live money. Left as an empty list rather than deleted so Step 2b's 'for each symbol in short_etf_whitelist' naturally evaluates zero candidates every cycle -- no code-path or spec change needed. To re-enable, restore the whitelist (previously [\"SQQQ\", \"SOXS\", \"SH\", \"RWM\", \"DOG\", \"TSLQ\", \"MSFD\", \"AMZD\"] -- TSLQ/MSFD/AMZD are single-stock inverse products) and set position_sizing.max_concurrent_short back above 0.",
+    "universe_filter_scope_note": "min_avg_daily_volume, min_market_cap_usd, and penny_stock_filter_enabled below apply ONLY to long-side candidates -- watchlist- or supplementary-scan-sourced alike (Step 2a of tasks/SWING_TASK.md) -- never to short_etf_whitelist members, which are individually curated by the human rather than screened.",
+    "min_avg_daily_volume_note": "See config/local/setup.json's universe.min_avg_daily_volume/min_market_cap_usd -- shared by both sleeves, not declared separately here.",
+    "penny_stock_filter_enabled": true,
+    "penny_stock_price_threshold_usd": 5.00
+  },
+
+  "signal_thresholds": {
+    "long_lookback_trading_days": 5,
+    "long_price_move_pct": 0.04,
+    "long_volume_spike_multiple": 1.5,
+    "long_note": "A long_watchlist candidate is FLAGGED as a breakout (added to operations/watchlist/swing_breakout_watchlist.json, NOT bought -- see breakout_pullback below and tasks/SWING_TASK.md Step 2a) only when BOTH conditions trigger together, computed fresh each cycle from get_equity_quotes + get_equity_historicals -- no news search, no thesis. Mechanical gate, not a judgment call. Requiring BOTH (not either) is what separates a real catalyst from a quiet drift -- a big price move on ordinary volume is noise-prone.",
+    "short_underlying_map": {"SQQQ": "QQQ", "SOXS": "SMH", "SH": "SPY", "RWM": "IWM", "DOG": "DIA", "TSLQ": "TSLA", "MSFD": "MSFT", "AMZD": "AMZN"},
+    "short_underlying_drop_pct": 0.02,
+    "short_underlying_lookback_trading_days": 3,
+    "short_note": "A short_etf_whitelist symbol qualifies for a new-entry evaluation when its MAPPED UNDERLYING (not the inverse ETF's own price) has dropped short_underlying_drop_pct or more over the trailing short_underlying_lookback_trading_days trading days -- e.g. SOXS triggers off SMH weakness, not off SOXS's own move. Buy the inverse ETF itself when triggered."
+  },
+
+  "breakout_pullback": {
+    "min_retracement_pct": 0.382,
+    "max_retracement_pct": 0.618,
+    "invalidation_retracement_pct": 0.786,
+    "volume_calm_multiple": 1.3,
+    "max_days_watched": 15,
+    "max_watchlist_size": 20,
+    "max_watchlist_size_note": "Same token/cost context as max_days_watched_note below -- a hard ceiling on total watchlist size, separate from and additive to the days-watched cutoff (that one prunes by AGE; this one caps by COUNT, since a single-day burst of new flags -- e.g. several mega-cap breakdowns all flagged the same day during a broad selloff -- can spike the list past any reasonable size well before days-watched has a chance to prune anything). Enforced only when the list is actually FULL (size > this value after this cycle's own new 2a.1 flags are added) -- not a continuous trim regardless of size. Two-tier pruning (validated against a real case where plain market-cap-only pruning dropped a strong, high-margin same-day signal purely for being a smaller company while weaker mega-caps survived): prune ONLY candidates whose flag_best_margin_ratio is below conviction_filter.required_margin_multiplier first (these could never actually be traded even if they triggered, since they'd fail conviction_filter regardless -- safe to drop by market cap among this group specifically); only if removing ALL of those still leaves the list over the cap, fall back to pruning among the strong (>= required_margin_multiplier) candidates too, by market cap ascending -- the cap must always be enforced, strong signals are protected first, not indefinitely. Reuses the SAME get_equity_fundamentals pull the universe re-check (tasks/SWING_TASK.md Step 2a) already makes for every candidate, no extra API call.",
+    "volume_decline_trigger_pct": 0.5,
+    "relaxed_min_retracement_pct": 0.15,
+    "note": "'Flag the breakout, buy the pullback,' not the spike -- see tasks/SWING_TASK.md Step 2a and scripts/python/breakout_pullback.py. Buying the spike day itself was found to consistently buy at/near the top right before an ordinary profit-taking pullback tripped the stop, with no real continuation captured. min/max_retracement_pct are a fraction of the TOTAL breakout move (peak vs. pre-breakout baseline), not a fixed percentage -- this is what makes the band scale itself: a small breakout gets a shallow pullback zone, a huge gap-up gets a deep one, both landing near the standard 38.2%-61.8% technical retracement convention. volume_calm_multiple requires the stabilization day's volume to have calmed back down (<=1.3x the 30-day average) -- a bounce still happening on elevated/panicky volume isn't trusted as genuinely stabilizing. volume_decline_trigger_pct/relaxed_min_retracement_pct: a big, liquid, low-beta name's breakout can be much smaller in percentage terms than a speculative small-cap's, leaving the price-only retracement test sitting right on the band's edge -- once current volume has declined 50%+ off the flagging day's own peak_volume, the retracement FLOOR relaxes to 15% instead of 38.2% (the ceiling, invalidation level, and stabilization requirement are never relaxed, only the floor). KNOWN, ACCEPTED LIMITATION: this is a single-wave model -- it does not re-flag a fresh, independent breakout that happens while a symbol is already on the watchlist, so a hyper-volatile name with repeated large-volume spikes in quick succession will not fit this model cleanly. Do not work around this by loosening these thresholds, which are calibrated against the clean single-wave cases this model handles well; build proper re-flagging instead if this gap turns out to matter in practice.",
+    "max_days_watched_note": "A cost/opportunity tradeoff, not a technical constant: Step 2a.2 processes EVERY watchlisted candidate EVERY cycle, so a bigger watchlist (more candidates sitting on it longer) costs roughly proportionally more every cycle even with API calls properly batched -- but a shorter window can expire a slow-to-resolve candidate's slot the day before it would have actually triggered, a real missed trade in at least one historical case where a candidate only resolved after this many days. Raise this value to protect slower setups at the cost of more tokens per cycle; lower it to control cost at the risk of occasionally missing a slower setup. If that tradeoff actually costs a trade, that's expected per this note, not a bug to silently work around by raising the threshold back up without an explicit operator decision."
+  },
+
+  "conviction_filter": {
+    "enabled": true,
+    "note": "Conservative gate applied AFTER a Step 2 signal triggers, BEFORE it's ever sized/entered -- crossing signal_thresholds is necessary but not sufficient. If this doesn't pass, log the signal (as always) but do NOT enter -- sit idle rather than force a low-conviction trade. See scripts/python/conviction_filter.py.",
+    "required_margin_multiplier": 2.0,
+    "required_margin_multiplier_note": "The candidate's actual measured value must exceed whichever signal_thresholds condition it tripped by at least this multiple, not just barely cross it -- e.g. long_price_move_pct 0.04 x 2.0 = the actual move must be >= 8% to trade (4-8% is still logged as a signal, just not traded). If multiple conditions triggered, use the best (highest actual/threshold ratio) one. Raised from 1.25 after a realized-P&L review found barely-qualifying signals were exactly the low-conviction trades the operator wants sitting idle instead.",
+    "volatility_lookback_trading_days": 10,
+    "min_bars": 6,
+    "min_volatility_to_target_ratio": 1.1,
+    "min_volatility_to_target_note": "Estimates whether the symbol has historically moved enough to plausibly reach its OWN take_profit target within time_exit.max_holding_trading_days, via stdev-of-daily-returns scaled by sqrt(max_holding_trading_days) (standard approximation, not a guarantee). If the projected holding-period move is below this ratio of the target_pct, skip the trade -- a barely-qualifying signal on a historically quiet name is unlikely to reach target before the time-exit forces a flat exit anyway, a low-expected-value trade even though it technically triggered. Insufficient price history (fewer than min_bars) fails this check rather than passing it -- sit idle under uncertainty, don't guess. Raised from 0.75, same review/rationale as required_margin_multiplier_note -- now requires the candidate to plausibly reach its FULL target within the holding window, not just 75% of the way.",
+    "skip_new_entries_at_open_and_close": true,
+    "skip_new_entries_note": "Never open a NEW position (long or short) on the FIRST or LAST scheduled cycle of the trading day (the open and close prints are the noisiest of the day). Exits (stop_loss/time_exit/take_profit) are NEVER skipped at any time of day -- this only withholds new entries. Determine first/last mechanically from cadence.target_interval_minutes and the actual market open/close times, not by guessing the current cycle's position."
+  },
+
+  "position_sizing": {
+    "max_concurrent_long": 8,
+    "max_concurrent_short": 0,
+    "max_concurrent_note": "Short (inverse-ETF) side disabled entirely (see universe.short_etf_whitelist_note) -- max_concurrent_short set to 0 on top of the empty whitelist, so open_short_slots is always <= 0 and Step 3a's rotation logic never has short-side capacity to consider either. This sleeve is long-only until the human re-enables both together. max_concurrent_long raised over time in lockstep with momentum's own max_concurrent_positions, both sleeves having sat at/near their slot cap with real cash idle above the 10% buffer floor. max_position_pct_of_account/conviction_pct are UNCHANGED by this -- purely widens how many positions can be open at once, not how large any one gets; min_cash_buffer_pct remains the real brake.",
+    "unified_sizing_note": "Entry sizing uses config/strategies/momentum_trade_rules.json's conviction_pct/max_position_pct_of_account/min_cash_buffer_pct (single canonical values, not duplicated here) computed against the REAL account's live get_portfolio.total_value -- the same basis momentum uses. This sleeve has no Momentum Scan thesis to grade a candidate's conviction, so tasks/SWING_TASK.md Step 5 buckets each candidate's own best_margin_ratio via take_profit.conviction_from_margin_ratio's high_min_ratio/medium_min_ratio thresholds (same bucketing already used for take-profit sell-fractions, now also driving entry-sizing tier) instead of a thesis-derived conviction. loss_limits below also references the account's live total_value, same $ basis as everything else in this sleeve.",
+    "new_position_max_pct_of_account_note": "This sleeve does NOT declare its own copy of the 12.5% new-position cap -- config/strategies/momentum_trade_rules.json's position_sizing.new_position_max_pct_of_account is the single canonical value for both sleeves. Effectively inert (as for momentum): every conviction_pct tier tops out at max_position_pct_of_account (8%), already well under 12.5%, so this cap never binds in practice -- left in place as a backstop in case a tier is ever raised above it."
+  },
+
+  "stop_loss": {
+    "mode": "volatility_scaled",
+    "volatility_lookback_trading_days": 20,
+    "volatility_stdev_multiplier": 2.5,
+    "min_stop_pct": 0.05,
+    "max_stop_pct": 0.15,
+    "post_tier_min_stop_pct": 0.03,
+    "post_tier_max_stop_pct": 0.06,
+    "fallback_stop_pct": 0.06,
+    "profit_trail_activation_pct": 0.03,
+    "profit_trail_min_stop_pct": 0.03,
+    "profit_trail_max_stop_pct": 0.06,
+    "mode_change_note": "Matches config/strategies/momentum_trade_rules.json's momentum sleeve EXACTLY -- every value in this block is copied verbatim from that file's own stop_loss block (see that file for the profit_trail_note explaining the mechanism). Deliberate tradeoff, stated plainly: an earlier flat 3% stop existed specifically because 'a 1-5 day swing hold doesn't leave much room for a wider stop' -- this volatility_scaled 5%-15% band (3%-6% once a tier fires or profit_trail activates) is meaningfully WIDER than that, so a single stopped-out swing trade can lose more than before; accepted at the operator's explicit request. No long/short split (short side is disabled anyway, see universe.short_etf_whitelist_note). See scripts/python/stop_loss.py for the exact formula (sample stdev of daily returns x volatility_stdev_multiplier, clamped to [min_stop_pct, max_stop_pct], tightening to [post_tier_min_stop_pct, post_tier_max_stop_pct] once a tier fires or to [profit_trail_min_stop_pct, profit_trail_max_stop_pct] once profit_trail_activation_pct is cleared)."
+  },
+
+  "breakeven_stop": {
+    "enabled": true,
+    "activation_pct": 0.02,
+    "price_buffer": 0.05,
+    "time_in_force": "gtc",
+    "note": "Identical to config/strategies/momentum_trade_rules.json's own copy of this block -- see that file's note for the full mechanics (whole-share-only floor, fractional-order rejection, cross-sleeve cancel-before-sell hygiene rule, peak-gain-based activation, the price_buffer wash-sale-avoidance cushion, and the off-cycle fill reconciliation). A SEPARATE, lower, broker-side floor, independent of stop_loss.profit_trail_activation_pct above, checked only on swing's own first tasks/MONITOR_TASK.md Step 2 cycle of the trading day, keyed off the running PEAK gain since entry, not the instantaneous current gain. Pure floor: never replaces, tightens, or ratchets the existing stop_loss/profit_trail trailing logic above."
+  },
+
+  "take_profit": {
+    "tiers": [
+      {"gain_pct": 0.08, "sell_fraction_by_conviction": {"high": 0.3, "medium": 0.4, "low": 0.5}},
+      {"gain_pct": 0.15, "sell_fraction_by_conviction": {"high": 0.4, "medium": 0.5, "low": 0.4}},
+      {"gain_pct": 0.25, "sell_fraction_by_conviction": {"high": 0.2, "medium": 0.1, "low": 0.1}}
+    ],
+    "high_52wk_exit": {
+      "enabled": true,
+      "proximity_pct": 0.98,
+      "sell_fraction": 0.5,
+      "note": "Identical to config/strategies/momentum_trade_rules.json's momentum sleeve -- see that file's take_profit.high_52wk_exit.note for the full mechanics (fires once per holding period when current_price >= proximity_pct * the trailing 252-trading-day high, cross-checked against get_equity_fundamentals.high_52_weeks, sells sell_fraction of whatever's left after this cycle's gain tiers)."
+    },
+    "conviction_from_margin_ratio": {
+      "high_min_ratio": 3.0,
+      "medium_min_ratio": 2.0,
+      "note": "sell_fraction_by_conviction needs a conviction rating, but this sleeve has no Momentum Scan thesis to grade -- it only ever has conviction_filter.py's best_margin_ratio (how far the signal cleared its own threshold), a purely mechanical strength measure. Bucket this position's own best_margin_ratio (looked up from its own conviction_filter log entry dated at entry_date) into high (>= high_min_ratio), medium (>= medium_min_ratio), or low (below medium_min_ratio, but always >= conviction_filter.required_margin_multiplier since it had to clear that to enter at all) -- same directional logic as momentum's own conviction: a signal that cleared its bar by a wide margin gets more benefit of the doubt to let the position run, a barely-qualifying one banks gains faster. Cutoffs (3.0x/2.0x) are a first calibration, not backtested against this sleeve's own trade history yet."
+    },
+    "note": "Tiered partial take-profit, matching config/strategies/momentum_trade_rules.json's momentum sleeve in structure (conviction-graded sell fractions plus a 52-week-high exit) but with LOWER gain tiers (8%/15%/25% vs. momentum's 12%/25%/50%) -- momentum's ladder was judged too high for this sleeve's own short (max_holding_trading_days=10) holding window; the operator wants positions banking gains and freeing a capacity slot sooner so a new candidate can rotate in, rather than tying up a limited slot waiting for a bigger move that the time-exit may force out at breakeven anyway. See conviction_from_margin_ratio above for how 'conviction' is derived here. sell_fraction_by_conviction is a fraction of the RUNNING quantity at the moment each tier fires (take_profit.py's cascading semantics) -- NOT a fixed fraction of the original position. Real consequence worth stating plainly: conviction_filter.py's volatility-to-target check (tasks/SWING_TASK.md Step 2c) is gated on tiers[0].gain_pct (8%) -- a LOWER tier here loosens that gate (an easier bar for a candidate's own historical volatility to clear within time_exit's holding window), intentional and consistent with the same rotation-focused intent, not an accidental side effect."
+  },
+
+  "time_exit": {
+    "max_holding_trading_days": 10,
+    "max_holding_calendar_days": 15,
+    "note": "Close any swing position (long or short) at the FIRST of: max_holding_trading_days trading days held, OR max_holding_calendar_days calendar days elapsed since entry -- whichever binds first -- UNLESS the position has already fired at least one take-profit tier this holding period (see any_tier_fired_exception_note). Applies regardless of P&L otherwise, same principle as a stop-loss: a good setup doesn't cancel a time-based exit. See scripts/python/time_exit.py. The calendar-day cap is deliberately sized with headroom above the trading-day cap (10 trading days can span up to 14 calendar days worst-case across weekends, +1 day holiday buffer = 15) -- a tighter calendar cap would silently re-cap positions well below the intended trading-day window, defeating the point of raising it. Real consequence worth stating plainly: conviction_filter.py's volatility-to-target check (tasks/SWING_TASK.md Step 2c) scales its projected move by sqrt(max_holding_trading_days) -- a longer window loosens that gate (an easier historical-volatility bar to clear), intentional, part of the same rotation-vs-runway tradeoff as the take_profit tier levels above, not an accidental side effect. These two settings (time_exit's holding window and take_profit's tier levels) have been adjusted together more than once; always re-check both when changing either."
+  },
+
+  "cross_sleeve_guard": {
+    "enabled": true,
+    "note": "This sleeve must never open a NEW position in a symbol currently held by the momentum sleeve (checked via a fresh get_equity_positions call each cycle, cross-referenced against config/local/setup.json's account_number -- same account, so this is the same positions list, just checked before sizing any swing buy). Prevents the two sleeves fighting over one position with different stop/target/holding-period rules. The momentum sleeve is unaffected -- it has no knowledge of this sleeve's existence.",
+    "single_stock_inverse_caveat": "This guard matches on exact SYMBOL, not underlying exposure -- it does NOT stop this sleeve from buying TSLQ while the momentum sleeve holds TSLA (or MSFD/AMZD while it holds MSFT/AMZN), since those are different symbols. That combination is a deliberate long-term-long-plus-tactical-short-hedge pattern, not a bug -- but it means a same-underlying long (momentum) and short (swing) position can coexist. If that's not wanted, tell Claude to also block short_etf_whitelist entries whose short_underlying_map value is currently held by the momentum sleeve."
+  },
+
+  "cross_sleeve_risk_flag_guard": {
+    "enabled": true,
+    "note": "This sleeve has no Momentum Scan thesis of its own and no news-search step, so it has no independent way to notice a symbol momentum's Momentum Scan already flagged today (dilution_risk, parabolic_move, or any other risk_flags tag -- see config/strategies/momentum_trade_rules.json's parabolic_move_flag for the kind of incident this guards against). Before sizing any Step 2 candidate, check today's operations/pending/pending_proposals.jsonl (read fresh, overwritten daily by Momentum Scan) for a thesis line matching that symbol -- if found with a non-empty risk_flags array, sit idle on it this cycle rather than independently chasing the same move, even though this sleeve's own breakout-pullback signal is otherwise a completely separate mechanism from Momentum Scan's thesis engine. If no thesis line exists for the symbol today, or risk_flags is empty, this guard has nothing to add and the candidate proceeds normally. See tasks/SWING_TASK.md Step 2b.6."
+  },
+
+  "wash_sale_avoidance": {
+    "enabled": true,
+    "note": "Toggle only -- set enabled to false to turn this guard off entirely. IRS wash-sale rule applies per taxpayer across ALL accounts, not per account, so this checks linked_accounts, not just account_number -- same accounts/window as config/strategies/momentum_trade_rules.json's own wash_sale_avoidance, since it's the same real taxpayer and the same real account underneath both sleeves (this also means a swing buy is correctly blocked if the MOMENTUM sleeve recently sold the same symbol at a loss in the same account, and vice versa). Blocks BUYS only (new entries and rotation-in buys, see tasks/SWING_TASK.md Step 2d) -- never blocks a stop_loss/time_exit/take_profit/rotation sell, since risk management (and opportunistic rotation) must never bend to a tax outcome; those sells are instead logged with a wash-sale flag if one applies, for the human's own tax tracking. A dry-run sell never realizes a real loss and can never itself trigger this guard -- it only ever fires on a genuine prior real trade (either sleeve, or a manual trade) in a linked account.",
+    "lookback_window_days": 30,
+    "linked_accounts_note": "See config/local/setup.json's wash_sale_avoidance.linked_accounts."
+  },
+
+  "rotation": {
+    "enabled": true,
+    "min_replacement_margin_multiple": 1.5,
+    "min_holding_trading_days_before_rotation": 1,
+    "max_rotations_per_side_per_cycle": 1,
+    "note": "Opportunistic swap (see tasks/SWING_TASK.md Step 3a): when a side (long/short) has zero open slots and a Step 2c-passed, wash-sale-cleared candidate would otherwise sit idle purely for lack of capacity, this sleeve may sell its single weakest CURRENT holding on that side to fund the new candidate -- but only if the new candidate's best_margin_ratio beats the weakest holding's freshly-recomputed current_margin_ratio (the same Step 2 signal formula, re-run on the holding today) by at least min_replacement_margin_multiple. A holding must have been held at least min_holding_trading_days_before_rotation full trading days to be rotation-eligible (never a position opened this same cycle), and at most max_rotations_per_side_per_cycle swaps happen per side per cycle even if more would qualify. Never fires during the Step 3.0 open/close blackout, and never fires while Step 3.4's loss-limit halt is active -- unlike stop_loss/time_exit/take_profit, a rotation sell is the one swing exit that is NOT unconditional, mechanical risk management; it is a discretionary, rules-bounded trade. Set enabled to false to turn opportunistic rotation off entirely and fall back to sit-idle-on-full-capacity, the original behavior."
+  },
+
+  "loss_limits": {
+    "daily_loss_limit_pct_of_sleeve": 0.05,
+    "weekly_loss_limit_pct_of_sleeve": 0.10,
+    "note": "Computed against the account's live get_portfolio total_value, not a frozen starting-capital figure (see scripts/python/pnl_pct.py's own docstring for why), same $ basis momentum's own loss_limits use -- but kept as a FULLY SEPARATE halt from momentum's own loss_limits.daily_loss_limit_pct_of_account/weekly_loss_limit_pct_of_account, computed the same way (scripts/python/pnl_pct.py) but against this sleeve's own percentages -- a bad day still halts entries per-sleeve independently."
+  },
+
+  "cadence": {
+    "target_interval_minutes": 30,
+    "trading_hours_only": true,
+    "note": "Intended to run roughly every 30 minutes during regular market hours (9:30am-4:00pm ET). This file defines the strategy's own logic only, not how often it's invoked -- CronCreate-based scheduling is session-scoped and expires after 7 days, so durable day-after-day automation needs an external scheduler (see tasks/SWING_TASK.md header)."
+  }
+}

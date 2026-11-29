@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>lab.renwayai.weekly-report</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO_ROOT__/scripts/shell/weekly_report_run.sh</string>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-weekly-report-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-weekly-report-stderr.log</string>
+
+    <!--
+      Weekly combined report, Fridays at 1:30pm PT -- adds a SPY/QQQ
+      benchmark comparison on top of the daily report. Deliberately
+      scheduled 15 minutes after lab.renwayai.daily-report's own 1:15pm
+      Friday fire, since this script's prompt
+      (scripts/shell/weekly_report_run.sh) reads that same day's
+      just-written daily report as one of its sources. Friday-only
+      StartCalendarInterval entry so this recurs indefinitely without
+      new date entries needing to be added by hand.
+    -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key><integer>5</integer>
+        <key>Hour</key><integer>13</integer>
+        <key>Minute</key><integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

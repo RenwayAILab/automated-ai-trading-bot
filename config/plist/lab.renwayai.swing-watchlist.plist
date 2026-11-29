@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>lab.renwayai.swing-watchlist</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO_ROOT__/scripts/shell/swing_watchlist_run.sh</string>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-swing-watchlist-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-swing-watchlist-stderr.log</string>
+
+    <!--
+      Post-close, watchlist-only update for the swing sleeve --
+      validated against a real case where a breakout's volume ratio
+      only crossed the required threshold in the final trading hour,
+      missed by both of that day's regular cycles since each checks
+      volume at most ~1 hour before the close. Fires at 5:00pm PT,
+      well after the 1:00pm PT/4:00pm ET
+      close, so today's volume is fully settled. See
+      scripts/shell/swing_watchlist_run.sh and tasks/SWING_TASK.md's own
+      "Post-close watchlist-only job" note (under Step 2.0) for the
+      exact scope -- Step 0 + Step 2a ONLY, never Step 1/2b/2c/2d/3/3a/4,
+      so this job can never place or review an order. Weekday-only
+      StartCalendarInterval entries so this recurs indefinitely without
+      new date entries needing to be added by hand.
+    -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+    </array>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

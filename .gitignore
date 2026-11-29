@@ -1,0 +1,16 @@
+.claude/
+__pycache__/
+config/local/email.env
+config/local/setup.json
+
+# Per-account runtime state (added 2026-11-10): this repo is shared,
+# cloned by more than one person for their own separate Robinhood
+# account/deployment. Logs, reports, and operations/ (trade logs,
+# pending-proposal/watchlist/blacklist/vix state, token reports) are
+# account-specific data, never shared code -- committing/pushing any
+# of it to the shared origin would interleave two people's real trades
+# in the same tracked files. These stay local-only on each machine;
+# only code/config/task-spec files are tracked here.
+logs/
+reports/
+operations/

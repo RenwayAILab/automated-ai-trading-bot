@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>lab.renwayai.archive</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO_ROOT__/scripts/shell/archive_cron_run.sh</string>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-archive-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-archive-stderr.log</string>
+
+    <!--
+      logs/jsonl/momentum/trade_log.jsonl
+      and logs/jsonl/swing/trade_log_swing.jsonl are read fresh in full by every monitor/Momentum Execution/
+      swing cycle and grow unboundedly otherwise,
+      a cost that compounds every cycle regardless of how often those cycles
+      run. This job runs scripts/python/archive_trade_log.py --apply weekly (pure
+      Python + git, no Claude invocation -- it's bookkeeping, not a decision)
+      to move entries for symbols untouched in 30+ days into
+      logs/jsonl/momentum/trade_log_archive.jsonl/logs/jsonl/swing/trade_log_swing_archive.jsonl,
+      keeping the live files bounded. Sunday 3am PT, once a week -- there's no urgency since the
+      log only grows by a trading day's worth of entries at a time.
+    -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key><integer>0</integer>
+        <key>Hour</key><integer>3</integer>
+        <key>Minute</key><integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

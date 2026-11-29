@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>lab.renwayai.monitor</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO_ROOT__/scripts/shell/monitor_cron_run.sh</string>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-monitor-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO_ROOT__/logs/runtime/launchd-monitor-stderr.log</string>
+
+    <!--
+      Fires twice a day, weekdays -- 6:40am and 12:40pm PT -- chosen to
+      fall strictly between the two other automated pipelines' own
+      full cycles (tasks/MOMENTUM_EXECUTION_TASK.md and
+      tasks/SWING_TASK.md, see their own plists), which already
+      include their own stop-loss/take-profit/time-exit checks on open
+      positions as part of a full cycle, so a monitor tick at the same
+      moment would be redundant. All three automated pipelines share
+      one account-wide Claude usage/session budget, so this task's own
+      fire count is kept modest rather than running continuously.
+
+      The 6:40am fire sits just after market open specifically to
+      narrow the detection gap across the most volatile part of the
+      day (the opening range) -- validated against a real same-day
+      case where a position made a fresh intraday high right after the
+      open and faded before the next scheduled check caught it. This
+      is a PARTIAL fix, not a full one -- see tasks/SWING_TASK.md's
+      stop_loss step (and its tasks/MONITOR_TASK.md copy) for the
+      deeper, same-day fix: the trailing-high reference used for the
+      profit-trail stop must fold in today's own developing high, not
+      just settled bars through yesterday, or the stop understates the
+      real drawdown from today's own actual high regardless of how
+      often any check runs -- that's a reference-value bug, not a
+      scheduling gap, and narrower polling alone cannot fully close it.
+
+      A separate 5:00am PT "market warm-up" LaunchAgent
+      (config/plist/lab.renwayai.market-warmup.plist /
+      scripts/shell/market_warmup_cron_run.sh) anchors the start of
+      each day's first Claude usage session window at a fixed time --
+      see that script's own header comment for why. Weekday-only
+      StartCalendarInterval entries (no Month/Day) so this recurs
+      indefinitely without new date entries needing to be added by
+      hand.
+    -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>40</integer></dict>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>40</integer></dict>
+
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>40</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>40</integer></dict>
+
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>40</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>40</integer></dict>
+
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>40</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>40</integer></dict>
+
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>40</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>40</integer></dict>
+    </array>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>
