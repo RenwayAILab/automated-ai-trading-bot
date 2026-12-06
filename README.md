@@ -634,6 +634,92 @@ shape, but every line is a mechanical check, not a thesis):
 {"date": "2026-07-09", "timestamp": "09:35:12", "symbol": "EXAMPLE", "stage": "order", "mode": "dry_run", "action": "buy", "dollar_amount": 38.40, "conviction": "medium", "would_execute": true}
 ```
 
+**Daily — benchmark comparison** (`reports/daily/<date>.md` Section 1's
+market-conditions + benchmark table, illustrative numbers, not a real
+account's figures):
+
+**Overall: Calm Up Day.** A quiet, broadly positive session with no
+single dominant headline driving the move.
+
+| | Last close | Today's close | Day return |
+|---|---|---|---|
+| **Account** (total_value, real money) | $4,825.00 | $4,888.69 | **+1.32%** |
+| SPY | $728.32 | $732.06 | +0.51% |
+| QQQ | $650.99 | $658.00 | +1.08% |
+
+If yesterday's $4,825.00 had instead been parked in SPY: it would be
+worth $4,849.78 today — $38.91 less than the account's actual $4,888.69.
+In QQQ: $4,876.96 — $11.73 less.
+
+**Account outperformed SPY by ~0.81 percentage points and QQQ by ~0.24
+percentage points today.** Section 4's combined summary below the fold
+adds one line each for realized P&L (e.g. **+$18.50** today) and
+unrealized P&L (e.g. **+$95.20** across both sleeves' open positions).
+
+**Weekly — benchmark comparison** (`reports/weekly/<date-range>.md`
+Section 1's Week-in-Review + benchmark table, illustrative numbers):
+
+**Overall: Calm Up Week.** A steady week with no major reversals —
+momentum held its positions unchanged while swing's usual higher
+turnover did most of the week's trading.
+
+| | End of Last Month Close | Last Friday close | This Friday close | Week return | MTD % |
+|---|---|---|---|---|---|
+| **Account** (total_value, real money) | $4,700.00 | $4,805.00 | $4,850.00 | **+0.94%** | **+3.19%** |
+| SPY | $720.00 | $728.32 | $732.06 | +0.51% | +1.67% |
+| QQQ | $640.00 | $650.99 | $658.00 | +1.08% | +2.81% |
+
+If last Friday's $4,805.00 had instead been parked in SPY: it would be
+worth $4,829.67 today — $20.33 less than the account's actual $4,850.00.
+In QQQ: $4,856.74 — $6.74 more.
+
+**Account outperformed SPY by ~0.42 percentage points this week, but
+trailed QQQ by ~0.14 points** — a reminder that neither sleeve is tuned
+to beat every benchmark every week. Section 4's combined summary adds
+the week's authoritative realized P&L (e.g. **+$42.75** across 8 trades)
+and current unrealized P&L (e.g. **+$68.10** combined).
+
+**Monthly — benchmark comparison** (`reports/monthly/<date-range>.md`, an
+ad hoc/periodic rollup vs. SPY/QQQ/SMH/DIA, same deposit-adjusted
+trading-P&L methodology the daily/weekly reports use — illustrative
+numbers, not a real account's figures):
+
+**Performance vs. benchmarks (SPY, QQQ, SMH, DIA)**
+
+| | Period start | Period end | Return |
+|---|---|---|---|
+| **Account (trading P&L / starting base, deposit-adjusted)** | $5,000.00 | $4,825.00 (hypothetical, ex-deposit) | **−3.50%** |
+| SPY | $762.63 | $732.06 | **−4.01%** |
+| QQQ | $739.77 | $658.00 | **−11.05%** |
+| SMH | $609.00 | $449.22 | **−26.24%** |
+| DIA | $508.55 | $507.43 | **−0.22%** |
+
+**If $5,000.00 (period-start base) had instead been parked in each benchmark:**
+
+| Benchmark | Hypothetical value today | vs. account's $4,825.00 |
+|---|---|---|
+| SPY | $4,799.58 | **$25.42 less** |
+| QQQ | $4,447.33 | **$377.67 less** |
+| SMH | $3,688.18 | **$1,136.82 less** |
+| DIA | $4,988.99 | **$163.99 more** |
+
+**Account outperforms SPY, QQQ, and SMH over the period** — but
+underperforms DIA, a defensive, less tech/semi-weighted benchmark that
+happened to hold up better this particular stretch. The narrative below
+each table names the dominant theme for the period (e.g. a sector
+pullback) and states plainly which benchmarks the account beat or
+trailed, by how many percentage points — never just the raw numbers
+without that comparison.
+
+## Acknowledgments
+
+This project draws on ideas from Yizhi Song's
+[FriesTrader](https://github.com/YizhiSong/FriesTrader) — an earlier
+Robinhood Agentic Trading project built on the same core approach
+(Claude Code sessions placing real orders through Robinhood's Agentic
+Trading MCP server, gated by mechanical, auditable risk rules rather
+than model judgment). Credit to her for that foundation.
+
 ## License
 
 MIT — see `LICENSE`. Provided as-is, with no warranty; see the license
