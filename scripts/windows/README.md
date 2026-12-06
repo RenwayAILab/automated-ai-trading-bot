@@ -52,6 +52,13 @@ those same files. **Before installing any scheduled task:**
   (net deposits, not live value), and watchlist. This file is
   gitignored — it never gets committed, by design, since it's
   per-deployment.
+  - Its `TZ` field (default `America/Los_Angeles`) controls what
+    timezone the daily/weekly reports, VIX watcher, and freestyle
+    digest stamp their dates/timestamps with — change it if you want
+    those on something other than Pacific time. This is separate from
+    step 3 below (this machine's actual clock/timezone, which the
+    Task Scheduler trigger times fire by) — changing `TZ` here does
+    **not** retime any scheduled task.
 - In both `config/strategies/momentum_trade_rules.json` and
   `config/strategies/swing_trade_rules.json`, set `execution.mode` to
   `"dry_run"` until you've watched it screen and reason for a while.

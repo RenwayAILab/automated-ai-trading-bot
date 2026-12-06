@@ -29,6 +29,17 @@ $Stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 $Friday = Get-Date -Format 'yyyy-MM-dd'
 $Monday = (Get-Date).AddDays(-4).ToString('yyyy-MM-dd')
 
+# config/local/setup.json's TZ field (default America/Los_Angeles) -- used below for the
+# report's own closing timestamp line, not for this file's own scheduling (see README.md).
+$DeployTz = 'America/Los_Angeles'
+$SetupPath = Join-Path $RepoRoot 'config\local\setup.json'
+if (Test-Path $SetupPath) {
+    try {
+        $Setup = Get-Content $SetupPath -Raw | ConvertFrom-Json
+        if ($Setup.TZ) { $DeployTz = $Setup.TZ }
+    } catch {}
+}
+
 $ReportPrompt = @"
 Write this week's combined weekly trading report to reports/weekly/${Monday}_to_${Friday}.md (create the directory if needed; this is a new file per week, never overwritten later). Today is Friday $Friday; the trading week runs Monday $Monday through today.
 
@@ -51,7 +62,7 @@ Write this week's combined weekly trading report to reports/weekly/${Monday}_to_
 
 **Notable position movers this week (part of Section 4):** across both sleeves' this week's activity, call out up to four: the single biggest realized gain, biggest realized loss, biggest unrealized gain on a currently-open position, and biggest unrealized loss on a currently-open position, each by dollar amount. Reuse the numbers already sitting in Sections 2-3's own tables -- don't re-derive or re-pull anything new for this. One line each: symbol, sleeve, `$ amount, and a short reason (the stop/tier/rotation reason already logged for a realized move, or the thesis/catalyst/entry-date context for an open position's unrealized move). Skip any of the four categories that doesn't apply this week (e.g. no realized loss at all) rather than forcing an empty or padded line.
 
-Quote actual logged/pulled numbers precisely -- don't estimate or round anything a source already states exactly, except where Section 1 explicitly calls for an approximation (and label it as such). Get a real timestamp (TZ='America/Los_Angeles' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, or last week's reports/weekly file can't be found (skip Section 1's comparison table rather than guessing, but still write Sections 2-4 and clearly flag what's missing), still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results.
+Quote actual logged/pulled numbers precisely -- don't estimate or round anything a source already states exactly, except where Section 1 explicitly calls for an approximation (and label it as such). Get a real timestamp (TZ='$DeployTz' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, or last week's reports/weekly file can't be found (skip Section 1's comparison table rather than guessing, but still write Sections 2-4 and clearly flag what's missing), still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results.
 "@
 
 $LogFile = Join-Path $LogDir "weekly-report-$Stamp.log"

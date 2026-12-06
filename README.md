@@ -421,6 +421,18 @@ field-level examples are further down in Example output.
    - `account_number` — your Robinhood Agentic Trading account number
      (the dedicated account from step 1, not your regular investing
      account).
+   - `TZ` — the IANA timezone (e.g. `America/New_York`,
+     `America/Chicago`, `Europe/London`) used for report dates and
+     closing-timestamp lines in the daily/weekly reports, VIX watcher,
+     and freestyle digest. Defaults to `America/Los_Angeles`, since
+     that's what this repo's own deployment and `config/plist/`
+     fire times were built around. Changing it only affects what
+     those reports/timestamps read as — it does **not** retime the
+     scheduled tasks themselves (`config/plist/*.plist` on macOS,
+     `scripts/windows/install_tasks.ps1` on Windows), which always
+     fire by this machine's own local clock; see
+     `scripts/windows/README.md`'s timezone note if you're on Windows
+     and want those retimed too.
    - `starting_capital_usd` — your real net deposits into that
      account so far (deposits minus withdrawals). Kept for reference
      and one precondition check; not the basis loss limits are

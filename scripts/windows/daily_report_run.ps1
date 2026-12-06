@@ -28,6 +28,17 @@ $LogDir = Join-Path $RepoRoot 'logs\runtime'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 
+# config/local/setup.json's TZ field (default America/Los_Angeles) -- used below for the
+# report's own closing timestamp line, not for this file's own scheduling (see README.md).
+$DeployTz = 'America/Los_Angeles'
+$SetupPath = Join-Path $RepoRoot 'config\local\setup.json'
+if (Test-Path $SetupPath) {
+    try {
+        $Setup = Get-Content $SetupPath -Raw | ConvertFrom-Json
+        if ($Setup.TZ) { $DeployTz = $Setup.TZ }
+    } catch {}
+}
+
 $Today = Get-Date -Format 'yyyy-MM-dd'
 
 $ReportPrompt = @"
@@ -71,7 +82,7 @@ Total realized P&L today across momentum + swing (both real money), in dollars -
 ## Appendix (only when something needs the operator's attention -- omit entirely on a quiet day)
 Per the DOCUMENT STRUCTURE note above: any ownership-check surprise, data-integrity finding, unattributed position, or other anomaly worth flagging goes here, after Section 4, as terse bullets -- not as prose before Section 1.
 
-Quote the actual logged numbers precisely -- don't estimate or round anything the log already states exactly. Get a real timestamp (TZ='America/Los_Angeles' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results.
+Quote the actual logged numbers precisely -- don't estimate or round anything the log already states exactly. Get a real timestamp (TZ='$DeployTz' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results.
 "@
 
 $LogFile = Join-Path $LogDir "daily-report-$Stamp.log"

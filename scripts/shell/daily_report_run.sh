@@ -18,6 +18,10 @@ mkdir -p "$LOGDIR"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 TODAY=$(date +"%Y-%m-%d")
 
+# config/local/setup.json's TZ field (default America/Los_Angeles) -- used below for the
+# report's own closing timestamp line, not for this file's own scheduling (see README.md).
+DEPLOY_TZ=$(python3 -c "import json; print(json.load(open('config/local/setup.json')).get('TZ','America/Los_Angeles'))" 2>/dev/null || echo "America/Los_Angeles")
+
 REPORT_PROMPT="Write today's combined daily trading report to reports/daily/${TODAY}.md (create the directory if needed; this is a new file per day, never overwritten later). Cover both sleeves that trade this account, in clearly separate sections.
 
 DOCUMENT STRUCTURE (keep this terse, not chatty): the file must start with the title line, then go STRAIGHT into '## Section 1' -- no ownership-check writeup, no data-integrity narrative, no other prose before Section 1. Perform the ownership check and sourcing rule below as silent computation (needed for every section's own tables) and do NOT narrate the process. Only if the ownership check or any other check surfaces something that genuinely needs the operator's attention (a newly-discovered unattributed position, a real logging gap, a broker-side anomaly) does it get written up -- terse, bullet points over paragraphs -- in a final '## Appendix' section after Section 4. A quiet day with nothing needing attention gets no Appendix section at all.
@@ -58,7 +62,7 @@ Total realized P&L today across momentum + swing (both real money), in dollars -
 ## Appendix (only when something needs the operator's attention -- omit entirely on a quiet day)
 Per the DOCUMENT STRUCTURE note above: any ownership-check surprise, data-integrity finding, unattributed position, or other anomaly worth flagging goes here, after Section 4, as terse bullets -- not as prose before Section 1.
 
-Quote the actual logged numbers precisely -- don't estimate or round anything the log already states exactly. Get a real timestamp (TZ='America/Los_Angeles' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results."
+Quote the actual logged numbers precisely -- don't estimate or round anything the log already states exactly. Get a real timestamp (TZ='$DEPLOY_TZ' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results."
 
 /usr/local/bin/claude -p "$REPORT_PROMPT" \
   --dangerously-skip-permissions \

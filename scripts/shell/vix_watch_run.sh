@@ -30,9 +30,13 @@ LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
+# config/local/setup.json's TZ field (default America/Los_Angeles) -- used below for
+# "today's date", not for this file's own scheduling (see README.md).
+DEPLOY_TZ=$(python3 -c "import json; print(json.load(open('config/local/setup.json')).get('TZ','America/Los_Angeles'))" 2>/dev/null || echo "America/Los_Angeles")
+
 BASE_PROMPT="Run a VIX-only check, NOT a trading cycle -- no task spec, no positions, no orders. Read config/strategies/momentum_trade_rules.json's volatility_opportunism.vix_buy_big fresh (vix_threshold, state_file path). If enabled is false, do nothing and exit. Otherwise:
 
-1. Get today's date (TZ='America/Los_Angeles' date +'%Y-%m-%d').
+1. Get today's date (TZ='$DEPLOY_TZ' date +'%Y-%m-%d').
 2. Pull VIX's current level: get_indexes with symbols='VIX' to resolve the instrument id (cache nothing -- re-resolve fresh in case it ever changes), then get_index_quotes with that id for the current value.
 3. Read state_file (operations/pending/vix_buy_big_state.json) if it exists. If its own 'date' field is NOT today's date, treat it as a fresh day regardless of its prior contents -- today starts with touched_today: false (this is how the daily reset works, no explicit midnight job needed).
 4. Compute touched_today: true if today's state file (after the date-rollover check above) already had touched_today true, OR if this cycle's own fresh VIX reading is >= vix_threshold.

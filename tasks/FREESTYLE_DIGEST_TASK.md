@@ -35,7 +35,10 @@ mistaken for an approved trade or accidentally acted on by them.
 
 ## Steps
 
-1. Determine today's date (`TZ='America/Los_Angeles' date +'%Y-%m-%d'`)
+1. Read `config/local/setup.json`'s `TZ` field fresh (default
+   `America/Los_Angeles` if missing) — use this value for every
+   `TZ='...'` call in this task, including the one right below.
+   Determine today's date (`TZ='<that value>' date +'%Y-%m-%d'`)
    and check whether `operations/freestyle_ideas/<today>.md` already
    exists.
    - If it does **not** exist yet (the normal case): create it fresh
@@ -90,7 +93,7 @@ mistaken for an approved trade or accidentally acted on by them.
    and never auto-executed by this task itself (an appended update
    section does not need to repeat this disclaimer — it's already at
    the top of the file). Get a real timestamp
-   (`TZ='America/Los_Angeles' date +'%Y-%m-%d %H:%M:%S'`) for whichever
+   (`TZ='<the Step 1 value>' date +'%Y-%m-%d %H:%M:%S'`) for whichever
    you write (new file or appended section).
 
 6. `operations/` is gitignored (per-account runtime state, shared repo

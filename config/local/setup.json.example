@@ -3,6 +3,9 @@
 
   "account_number": "YOUR_ROBINHOOD_ACCOUNT_NUMBER",
 
+  "TZ": "America/Los_Angeles",
+  "TZ_note": "IANA timezone (e.g. America/New_York, America/Chicago, Europe/London) used for report dates/timestamps in the daily/weekly reports, vix_watch_run, and FREESTYLE_DIGEST_TASK.md -- change this if you don't want those on Pacific time. This does NOT retime the Task Scheduler/launchd trigger clock times themselves (config/plist/*.plist, scripts/windows/install_tasks.ps1), which always fire by this machine's own local clock regardless of this setting -- see README.md.",
+
   "starting_capital_usd": 0.00,
   "starting_capital_usd_note": "Net deposits minus withdrawals. Kept for reference (still read by tasks/MONITOR_TASK.md's starting_capital_usd_confirmed_by_deposit precondition) -- update by hand after each deposit/withdrawal. Not the loss_limits basis, which uses the account's live total_value instead -- see config/strategies/momentum_trade_rules.json's loss_limits.note. Recommended: start with no more than $25,000 in this account, regardless of your real net worth -- this is an autonomous agent placing real orders against mechanical rules you haven't yet watched run for yourself; size it like a pilot, not your whole portfolio, and only grow it once you trust the output.",
 
