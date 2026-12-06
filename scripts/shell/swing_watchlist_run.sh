@@ -34,6 +34,7 @@ cd "$REPO_ROOT" || exit 1
 
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
+bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
 BASE_PROMPT="Run a WATCHLIST-ONLY partial cycle of tasks/SWING_TASK.md now -- NOT a full Step 0-4 cycle. Read config/strategies/swing_trade_rules.json and logs/jsonl/swing/trade_log_swing.jsonl fresh (never cached). Scope, precisely:

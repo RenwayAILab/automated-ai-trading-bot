@@ -16,6 +16,7 @@ cd "$REPO_ROOT" || exit 1
 
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
+bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 LOGFILE="$LOGDIR/dry-run-ledger-$STAMP.log"
 

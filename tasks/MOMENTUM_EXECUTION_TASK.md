@@ -1306,7 +1306,7 @@ including Step 7's weekend-gap rejections, buy-gate rejections
 (price-gap, extension, pullback gate, wash-sale, sell re-entry lock),
 Step 7a's rotation gate-fail reasons, and top-up evaluations), `order`,
 and `breakeven_stop` stages, matching the shape already in
-`logs/jsonl/momentum/trade_log.jsonl`/`logs/jsonl/momentum/trade_log_template.jsonl`. Top-up entries must
+`logs/jsonl/momentum/trade_log.jsonl`/`config/templates/momentum_trade_log_template.jsonl`. Top-up entries must
 include `"position_action": "top_up"`; rotation-in buys must include
 `"position_action": "rotation_in"`. This file only ever logs
 `breakeven_stop` with `"action": "cancel_for_sell"`, from Step 6's

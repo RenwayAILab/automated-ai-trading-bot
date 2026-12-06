@@ -1371,7 +1371,7 @@ of the cycle as before.
 Append every other stage to `logs/jsonl/swing/trade_log_swing.jsonl` (`market_conditions`,
 `signal`, `breakout_flagged`, `breakout_watch`, `day_trade_check`,
 `stop_loss`, `time_exit`, `take_profit`, `loss_limit_check`,
-`risk_check`, `order`, `breakeven_stop`), matching `logs/jsonl/swing/trade_log_swing_template.jsonl`'s
+`risk_check`, `order`, `breakeven_stop`), matching `config/templates/swing_trade_log_template.jsonl`'s
 shapes (`breakout_flagged`/`breakout_watch` come from
 Step 2a — same file, no separate log). Every line needs a real
 `"timestamp"` (`HH:mm:ss`). **Always append exactly one final

@@ -19,6 +19,7 @@ cd "$REPO_ROOT" || exit 1
 
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
+bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
 BASE_PROMPT="Run tasks/FREESTYLE_DIGEST_TASK.md for today's cycle now, in full, per its own spec. This is a research-only task -- never call review_equity_order, place_equity_order, or any order-cancellation tool, regardless of what you find. Write operations/freestyle_ideas/<today's date>.md exactly as the task file's own Steps 1 and 5 specify (new file or appended update section). operations/ is gitignored (this repo is shared across more than one person's own account/deployment, so per-account research output stays local-only) -- do NOT commit or push this file; writing it locally is the complete end of this run."

@@ -688,7 +688,7 @@ Write:
 - One `"stage": "screened"` line per candidate (`passed_filters`,
   `source` (`"watchlist"` or `"market_scan"`), `avg_volume`,
   `market_cap`, `reason` if rejected — shape matches
-  `logs/jsonl/momentum/trade_log_template.jsonl`), plus `"signal_check"` noting which Step 2
+  `config/templates/momentum_trade_log_template.jsonl`), plus `"signal_check"` noting which Step 2
   threshold(s) triggered, **each ratio paired with its raw inputs**
   (examples below) so the arithmetic is checkable — raw numbers must be
   this run's actual pulled values, never back-computed to fit a
@@ -699,7 +699,7 @@ Write:
   - `"none"` if it didn't qualify for a thesis this run — no raw values
     needed in that case.
 - One `"stage": "thesis"` line per flagged candidate (shape matches
-  `logs/jsonl/momentum/trade_log_template.jsonl`), plus `pct_below_52wk_high` for `long`
+  `config/templates/momentum_trade_log_template.jsonl`), plus `pct_below_52wk_high` for `long`
   candidates (Step 3).
 
 Do not touch `logs/jsonl/momentum/trade_log.jsonl` — reserved for Steps 4–9 (Momentum Execution), which

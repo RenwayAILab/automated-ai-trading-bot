@@ -30,6 +30,8 @@ UID_NUM="$(id -u)"
 
 mkdir -p "$PLIST_DST_DIR"
 
+bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
+
 echo "Repo root: $REPO_ROOT"
 echo "Installing LaunchAgents into: $PLIST_DST_DIR"
 echo ""

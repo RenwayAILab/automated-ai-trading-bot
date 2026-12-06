@@ -39,7 +39,9 @@ solve" below before pointing it at real money.
 > If you build on this, a star, a fork, or a link back to this repo is
 > always appreciated. Contributions — a new strategy sleeve, a fix, or
 > any other improvement — are welcome via pull request, and any
-> feedback is appreciated too.
+> feedback is appreciated too. See
+> [`CONTRIBUTING.md`](CONTRIBUTING.md) for the ground rules and a
+> walkthrough of adding your own strategy sleeve.
 >
 > Running this yourself, or helping a friend or family member set it
 > up? Sharing it — an installation guide, your own results, even a

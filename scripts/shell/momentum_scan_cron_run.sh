@@ -23,6 +23,7 @@ cd "$REPO_ROOT" || exit 1
 
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
+bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
 BASE_PROMPT="Run tasks/MOMENTUM_SCAN_TASK.md for this cycle now, in full, per its own spec -- Steps 0-3 only (screening and thesis synthesis). Never call review_equity_order, place_equity_order, or any cancel/order tool, and never check execution.mode -- those belong to Momentum Execution. Read config/strategies/momentum_trade_rules.json fresh -- never cached, never assume unchanged from a prior cycle. Follow the file's own token/tool-call efficiency note (batch get_equity_historicals/get_equity_fundamentals into calls of up to 10 symbols each). Write operations/pending/pending_proposals.jsonl exactly as Step 3 specifies (full overwrite, screened/thesis/summary lines), even on a day the market is closed (Step 0's overwrite-and-stop case) or a day with zero long theses. operations/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account pending-proposal state stays local-only -- do NOT commit or push this file; writing it locally is the complete end of this cycle, and Momentum Execution's later cycle on the SAME machine reads it directly off disk."

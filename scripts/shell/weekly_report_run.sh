@@ -14,6 +14,7 @@ cd "$REPO_ROOT" || exit 1
 
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
+bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 FRIDAY=$(date +"%Y-%m-%d")
 MONDAY=$(date -v-4d +"%Y-%m-%d")
@@ -62,6 +63,14 @@ if [ -f "$REPORT_FILE" ]; then
   python3 "$REPO_ROOT/scripts/python/dry_run_performance.py" --repo "$REPO_ROOT" --week --date "$FRIDAY" --insert-into "$REPORT_FILE" \
     >> "$LOGDIR/weekly-report-$STAMP.log" 2>&1
 fi
+
+# Promo footer (operator request): appended once per file, after the dry-run section so a
+# re-run of the same week's file never duplicates it. No "---" of its own, so it can't be
+# mistaken by dry_run_performance.py's own "insert before the trailing ---" logic above.
+if [ -f "$REPORT_FILE" ] && ! grep -qF "Enjoy the trading so far?" "$REPORT_FILE"; then
+  printf '\n**Enjoy the trading so far?** Sharing it — an installation guide, your own results, even a livestream of it trading — on social media or anywhere else is genuinely welcome and appreciated. The only ask: mention **Renway AI Lab** and link back to this project.\n' >> "$REPORT_FILE"
+fi
+
 EMAIL_ENV="$REPO_ROOT/config/local/email.env"
 if [ -f "$REPORT_FILE" ] && [ -f "$EMAIL_ENV" ]; then
   set -a

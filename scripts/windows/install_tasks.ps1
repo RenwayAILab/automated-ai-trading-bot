@@ -40,6 +40,8 @@ $RepoRoot = Split-Path $PSScriptRoot -Parent | Split-Path -Parent
 $WindowsScriptsDir = $PSScriptRoot
 $TaskFolder = '\RenwayAiLab\'
 
+& (Join-Path $PSScriptRoot 'ensure_state_dirs.ps1')
+
 Write-Host "Repo root: $RepoRoot"
 Write-Host "Scripts dir: $WindowsScriptsDir"
 

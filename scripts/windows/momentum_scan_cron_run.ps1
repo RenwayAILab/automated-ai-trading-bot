@@ -24,6 +24,7 @@ Set-Location -Path $RepoRoot
 
 $LogDir = Join-Path $RepoRoot 'logs\runtime'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+& (Join-Path $PSScriptRoot 'ensure_state_dirs.ps1')
 $Stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 
 $LogFile = Join-Path $LogDir "momentum-scan-cron-$Stamp.log"
