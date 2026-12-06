@@ -24,6 +24,10 @@ plus a "$capital in SPY/QQQ instead" comparison. Closes come from Yahoo's public
 --insert-into places the section before '## Appendix' if present, else before the trailing
 '---' footer, else at the end; re-running replaces the section rather than duplicating it.
 The ledger is refreshed first (runs dry_run_ledger.py) so late paper trades/marks are included.
+
+Gated on execution.mode: if both config/strategies/momentum_trade_rules.json and
+swing_trade_rules.json read execution.mode == "live", there's nothing to report, so the
+section is skipped (and removed from --insert-into if one was left over from a dry_run day).
 """
 
 import argparse
@@ -337,6 +341,16 @@ def build_weekly_section(root, d):
     return "\n".join(lines) + "\n"
 
 
+def strip_section(path, title):
+    """Remove an existing section (if present), without inserting a replacement."""
+    if not os.path.exists(path):
+        return
+    text = open(path, encoding="utf-8").read()
+    stripped = re.sub(re.escape(title) + r".*?(?=\n## |\n---\s*\n|\Z)", "", text, flags=re.S)
+    if stripped != text:
+        open(path, "w", encoding="utf-8", newline="\n").write(stripped.rstrip() + "\n")
+
+
 def insert(path, section, title=SECTION_TITLE):
     text = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
     text = re.sub(re.escape(title) + r".*?(?=\n## |\n---\s*\n|\Z)", "", text, flags=re.S).rstrip() + "\n"
@@ -350,6 +364,20 @@ def insert(path, section, title=SECTION_TITLE):
     open(path, "w", encoding="utf-8", newline="\n").write(text)
 
 
+def is_dry_run(root):
+    """True if either sleeve's execution.mode is "dry_run" (the section has nothing to show
+    once both are live). Unreadable/missing config defaults to True -- don't hide a diagnostic
+    section just because a config read failed; that's a louder problem than a stray section."""
+    for rel in ("config/strategies/momentum_trade_rules.json", "config/strategies/swing_trade_rules.json"):
+        try:
+            mode = json.load(open(os.path.join(root, rel), encoding="utf-8"))["execution"]["mode"]
+        except Exception:
+            return True
+        if mode == "dry_run":
+            return True
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--date", required=True, help="report date YYYY-MM-DD")
@@ -360,12 +388,22 @@ def main():
                     help="weekly section: day-by-day paper P&L at official closes vs SPY/QQQ, Monday..--date")
     a = ap.parse_args()
     root = os.path.abspath(a.repo)
+    title = WEEKLY_TITLE if a.week else SECTION_TITLE
+
+    if not is_dry_run(root):
+        if a.insert_into:
+            strip_section(a.insert_into, title)
+            print(f"both sleeves are live -- dry-run performance section skipped/removed from {a.insert_into}")
+        else:
+            print("both sleeves are live -- dry-run performance section skipped")
+        return
+
     if not a.no_refresh:
         subprocess.run([sys.executable, os.path.join(root, "scripts", "python", "dry_run_ledger.py"), "--repo", root],
                        check=False, stdout=subprocess.DEVNULL)
     section = build_weekly_section(root, a.date) if a.week else build_section(root, a.date)
     if a.insert_into:
-        insert(a.insert_into, section, WEEKLY_TITLE if a.week else SECTION_TITLE)
+        insert(a.insert_into, section, title)
         print(f"dry-run performance section written into {a.insert_into}")
     else:
         print(section)
