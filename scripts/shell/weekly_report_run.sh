@@ -52,6 +52,12 @@ echo "exit_code=$?" >> "$LOGDIR/weekly-report-$STAMP.log"
 # Email the report file directly off disk -- same deterministic pattern as
 # scripts/shell/daily_report_run.sh.
 REPORT_FILE="$REPO_ROOT/reports/weekly/${MONDAY}_to_${FRIDAY}.md"
+
+# Dry-run (paper) week vs SPY/QQQ (added 2026-12-04): deterministic, no Claude budget.
+if [ -f "$REPORT_FILE" ]; then
+  python3 "$REPO_ROOT/scripts/python/dry_run_performance.py" --repo "$REPO_ROOT" --week --date "$FRIDAY" --insert-into "$REPORT_FILE" \
+    >> "$LOGDIR/weekly-report-$STAMP.log" 2>&1
+fi
 EMAIL_ENV="$REPO_ROOT/config/local/email.env"
 if [ -f "$REPORT_FILE" ] && [ -f "$EMAIL_ENV" ]; then
   set -a

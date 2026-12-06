@@ -116,4 +116,12 @@ function Send-ReportEmail {
 }
 
 $ReportFile = Join-Path $RepoRoot "reports\daily\$Today.md"
+
+# Windows-deployment addition (2026-12-02): deterministic paper-P&L section (daily + WTD +
+# since start) from operations/dry_run/, inserted as "Section 5" before the email goes out.
+# Pure Python, no broker calls, no extra claude budget. Harmless once live (shows $0 / history).
+if (Test-Path $ReportFile) {
+    & python (Join-Path $RepoRoot 'scripts\python\dry_run_performance.py') --repo $RepoRoot --date $Today --insert-into $ReportFile *>> $LogFile
+}
+
 Send-ReportEmail -ReportFile $ReportFile -LogFile $LogFile

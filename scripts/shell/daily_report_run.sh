@@ -74,6 +74,14 @@ echo "exit_code=$?" >> "$LOGDIR/daily-report-$STAMP.log"
 # SMTP creds from config/local/email.env (gitignored; copy from
 # email.env.example and fill in real values to enable this).
 REPORT_FILE="$REPO_ROOT/reports/daily/${TODAY}.md"
+
+# Paper-P&L section (daily + WTD + since start) from operations/dry_run/, inserted as
+# "Section 5" before emailing. Pure Python, no broker calls. Mirror of daily_report_run.ps1.
+if [ -f "$REPORT_FILE" ]; then
+  python3 "$REPO_ROOT/scripts/python/dry_run_performance.py" --repo "$REPO_ROOT" --date "$TODAY" --insert-into "$REPORT_FILE" \
+    >> "$LOGDIR/daily-report-$STAMP.log" 2>&1
+fi
+
 EMAIL_ENV="$REPO_ROOT/config/local/email.env"
 if [ -f "$REPORT_FILE" ] && [ -f "$EMAIL_ENV" ]; then
   set -a

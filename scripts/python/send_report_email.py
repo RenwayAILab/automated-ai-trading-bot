@@ -40,7 +40,7 @@ def main():
     smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
     smtp_port = int(os.environ.get("SMTP_PORT", "465"))
 
-    body = report_path.read_text()
+    body = report_path.read_text(encoding="utf-8")  # reports are UTF-8; Windows default is cp1252
     subject = f"Renway AI Lab Claude Trader {report_label} - {report_path.stem}"
     msg = EmailMessage()
     msg["Subject"] = subject

@@ -122,7 +122,7 @@ cd scripts\windows
 .\install_tasks.ps1
 ```
 
-Registers 11 tasks under Task Scheduler folder `\RenwayAiLab\`. Safe to
+Registers 13 tasks under Task Scheduler folder `\RenwayAiLab\`. Safe to
 re-run — it unregisters and replaces any existing `RenwayAiLab` task by
 name first, rather than erroring on a duplicate.
 
@@ -133,7 +133,7 @@ out/locked, re-run with `-RunWhenLoggedOff`, which prompts for your
 Windows credentials once per task (stored by Task Scheduler itself, not
 by this script).
 
-Verify: `Get-ScheduledTask -TaskPath '\RenwayAiLab\'` — all 11 should
+Verify: `Get-ScheduledTask -TaskPath '\RenwayAiLab\'` — all 13 should
 show `Ready`. Run one on demand to test it before waiting for its real
 fire time: `Start-ScheduledTask -TaskName 'Monitor' -TaskPath '\RenwayAiLab\'`,
 then check `logs\runtime\monitor-cron-*.log` for the result.
@@ -152,6 +152,8 @@ To remove everything: `.\uninstall_tasks.ps1`.
 | Swing | `swing_cron_run.ps1` | 7:20am, 11:50am |
 | SwingWatchlist | `swing_watchlist_run.ps1` | 5:00pm |
 | VixWatch | `vix_watch_run.ps1` | every 30min, 6:30am–1:00pm |
+| MomentumPaperExits | `momentum_paper_exits_run.ps1` | 7:45am, 12:45pm (dry_run only; paper stop-loss/take-profit for momentum) |
+| DryRunLedger | `dry_run_ledger_run.ps1` | 1:05pm |
 | DailyReport | `daily_report_run.ps1` | 1:15pm |
 | WeeklyReport | `weekly_report_run.ps1` | Friday 1:30pm |
 | Archive | `archive_cron_run.ps1` | Sunday 3:00am |

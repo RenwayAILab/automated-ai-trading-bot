@@ -1,4 +1,4 @@
-# Part of RenwayAiLab -- registers all 11 RenwayAiLab jobs as Windows
+# Part of RenwayAiLab -- registers all 13 RenwayAiLab jobs as Windows
 # Task Scheduler tasks, the Windows equivalent of bootstrap-loading the
 # config/plist/lab.renwayai.*.plist LaunchAgents on the macOS deployment.
 # Run this ONCE after cloning the repo and finishing config/local/setup.json
@@ -55,7 +55,7 @@ function New-RepeatingTrigger {
     $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At $StartTime
     $throwaway = New-ScheduledTaskTrigger -Once -At $StartTime `
         -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) `
-        -RepetitionDuration (New-TimeSpan -Hours $DurationHours)
+        -RepetitionDuration (New-TimeSpan -Minutes ([int]($DurationHours * 60)))  # -Hours is [int]: 6.5 would round to 6 and drop the 1:00pm fire
     $trigger.Repetition = $throwaway.Repetition
     return $trigger
 }
@@ -72,6 +72,8 @@ $Jobs = @(
     @{ Name = 'Swing';              Script = 'swing_cron_run.ps1';             Triggers = New-DailyTrigger @('7:20AM','11:50AM') }
     @{ Name = 'SwingWatchlist';     Script = 'swing_watchlist_run.ps1';        Triggers = New-DailyTrigger @('5:00PM') }
     @{ Name = 'VixWatch';           Script = 'vix_watch_run.ps1';              Triggers = @(New-RepeatingTrigger -StartTime '6:30AM' -IntervalMinutes 30 -DurationHours 6.5) }
+    @{ Name = 'MomentumPaperExits'; Script = 'momentum_paper_exits_run.ps1';   Triggers = New-DailyTrigger @('7:45AM','12:45PM') }  # Windows-only addition, no plist yet
+    @{ Name = 'DryRunLedger';       Script = 'dry_run_ledger_run.ps1';         Triggers = New-DailyTrigger @('1:05PM') }  # Windows-only addition, no plist yet
     @{ Name = 'DailyReport';        Script = 'daily_report_run.ps1';           Triggers = New-DailyTrigger @('1:15PM') }
     @{ Name = 'WeeklyReport';       Script = 'weekly_report_run.ps1';          Triggers = @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek Friday -At '1:30PM') }
     @{ Name = 'Archive';            Script = 'archive_cron_run.ps1';           Triggers = @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '3:00AM') }

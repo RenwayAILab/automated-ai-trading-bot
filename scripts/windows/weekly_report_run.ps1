@@ -93,4 +93,11 @@ function Send-ReportEmail {
 }
 
 $ReportFile = Join-Path $RepoRoot "reports\weekly\${Monday}_to_${Friday}.md"
+
+# Dry-run (paper) week vs SPY/QQQ (added 2026-12-04): deterministic, no Claude budget.
+# Inserts/replaces "Section 5: Dry-run (paper) performance vs. SPY and QQQ" before the footer.
+if (Test-Path $ReportFile) {
+    & python (Join-Path $RepoRoot 'scripts\python\dry_run_performance.py') --repo $RepoRoot --week --date $Friday --insert-into $ReportFile *>> $LogFile
+}
+
 Send-ReportEmail -ReportFile $ReportFile -LogFile $LogFile -ReportLabel 'Weekly Report'

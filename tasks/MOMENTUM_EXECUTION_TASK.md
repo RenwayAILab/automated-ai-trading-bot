@@ -165,6 +165,50 @@ symbol whose stop-loss fires this cycle would silently shift from
 same-cycle sell-then-buy guard (which operates on the **held**
 group) would no longer find it there.
 
+### Dry-run paper-book overlay (`execution.mode == "dry_run"` only)
+
+**Added 2026-12-02 (Windows deployment).** In dry_run, nothing is really bought, so the real
+snapshot never shows this sleeve's earlier paper buys. Without this overlay, every repeat
+proposal of the same symbol is classified **new** and sized as a full fresh position every day,
+so the paper book compounds far past what live trading would hold. Real example: WMT reached
+$536, 27% of the account, in 3 days. With the overlay, dry_run sizes repeat proposals exactly as
+live would, as **held** top-ups capped at the target size.
+
+**Never applies when `execution.mode` is `"live"`.** Live mode never reads
+`operations/dry_run/`. When it does apply:
+
+1. Before classifying, run `python scripts/python/dry_run_ledger.py` (no broker calls), then
+   read `operations/dry_run/positions.json` fresh. The **paper book** is its `open_positions`
+   entries with `"sleeve": "momentum"`. Ignore every other sleeve's rows, so the sleeves stay
+   decoupled. If the file is missing or unreadable, log a `risk_check` note saying so and
+   continue with an empty paper book.
+2. **Step 4 classification:** a `direction: "long"` candidate whose symbol is in the paper book
+   is **held**, never **new**. It's momentum-owned by construction, so it skips the
+   ownership check below and is never **held_external**. Add `"paper_held": true` to its
+   `risk_check` lines.
+3. **Step 7 capacity:** `concurrent_positions_start` = the real count computed there plus the
+   number of paper-book symbols not already counted.
+4. **Step 7 sizing inputs:**
+   - `current_position_value` for a paper-held candidate = its paper `quantity` × the fresh
+     `get_equity_quotes` price (the same price used for real held positions).
+   - `--cash-start` = live `cash` − `paper_net_spent`, where `paper_net_spent` = the sum of
+     `amount_usd` over momentum `buy` rows minus the sum over momentum `sell` rows in
+     `operations/dry_run/ledger.jsonl`. Floor it at 0.
+   - `--total-value` = live `total_value` − `paper_net_spent` + the summed paper
+     `current_position_value` of every paper-book position.
+   - Log `paper_net_spent`, the overlay's cash-start and the total-value figures on the cycle's
+     sizing `risk_check` lines.
+
+   `position_sizing.py` then does the rest unchanged: a paper-held symbol already at or above
+   its target gets no top-up, and one below target gets only the headroom, subject to
+   `min_top_up_usd`.
+5. **Sell side is untouched.** Paper positions are never evaluated, sold, trimmed, or rotated
+   out by this task: not in Step 5 (stop-loss, take-profit, conviction-trim), Step 6, Step 7a
+   rotation-out, or `exit_existing`. `tasks/MOMENTUM_PAPER_EXITS_TASK.md` owns paper exits.
+   Step 5's snapshot stays the real `get_equity_positions` only.
+6. Idempotency, the dry-run cycle count, the live-order gate, and every other rule are
+   unchanged.
+
 ### Ownership check — split **held** into **held** vs. **held_external**
 
 **Validated against a real incident: this pipeline's own
@@ -706,7 +750,8 @@ occupying a "momentum" slot and starving every new-group candidate that
 cycle; Step 4's classification is fixed for the cycle and Step 6 never
 sells a `held_external` position, so its real quantity can't have
 changed since — safe to reuse unmodified here). `open_slots =
-max_concurrent_positions - concurrent_positions_start`. Only
+max_concurrent_positions - concurrent_positions_start` (in dry_run, apply Step 4's
+paper-book overlay to `concurrent_positions_start`). Only
 **new**-group candidates (Step 4's classification) consume a slot;
 fixed for the rest of this cycle unless one gets approved below.
 
@@ -1021,6 +1066,9 @@ rejections unrelated to real cash availability). Each sleeve's own
 whichever sleeve's cycle runs first in a given window can spend real
 cash the other sleeve also wanted, a fair, real-cash-driven outcome
 rather than an artificial one.
+
+**In dry_run**, Step 4's paper-book overlay replaces `current_position_value` (paper-held
+symbols), cash-start and total-value with the paper-adjusted figures defined there.
 
 **VIX buy-big check, before sizing:** if
 `volatility_opportunism.vix_buy_big.enabled` is `true`, read
