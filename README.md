@@ -40,6 +40,12 @@ solve" below before pointing it at real money.
 > always appreciated. Contributions — a new strategy sleeve, a fix, or
 > any other improvement — are welcome via pull request, and any
 > feedback is appreciated too.
+>
+> Running this yourself, or helping a friend or family member set it
+> up? Sharing it — an installation guide, your own results, even a
+> livestream of it trading — on social media or anywhere else is
+> genuinely welcome and appreciated. The only ask: mention **Renway AI
+> Lab** and link back to this project.
 
 ## Requirements
 
