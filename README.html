@@ -297,6 +297,18 @@ Lab</strong> and link back to this project.</p>
   for the cloud-hosted deployment (see "How it works" below for the
   cloud vs. local tradeoff).</p>
 </li>
+<li>
+<p><strong>macOS or Windows</strong>, if you're running it on your own machine rather
+  than as a cloud routine. Both are first-class and kept at parity:
+  <code>scripts/shell/*.sh</code> driven by <code>launchd</code> on macOS,
+  <code>scripts/windows/*.ps1</code> driven by Task Scheduler on Windows, each
+  with a one-command installer (<code>install_tasks.sh</code> /
+  <code>install_tasks.ps1</code>). The two sets of launchers mirror each other
+  1:1 — see "Running it" below. Linux isn't supported out of the box:
+  the launchers hardcode macOS's <code>/usr/local/bin/claude</code> path and
+  <code>weekly_report_run.sh</code> uses BSD <code>date -v</code>, so both need changing
+  before <code>cron</code> will work — small, welcome PRs if you do it.</p>
+</li>
 </ul>
 <h2 id="how-it-works">How it works</h2>
 <p>Both sleeves — and the shared Monitor safety net — are just <strong>Claude

@@ -59,6 +59,16 @@ solve" below before pointing it at real money.
 - A GitHub account, to host your own copy of this repo — only needed
   for the cloud-hosted deployment (see "How it works" below for the
   cloud vs. local tradeoff).
+- **macOS or Windows**, if you're running it on your own machine rather
+  than as a cloud routine. Both are first-class and kept at parity:
+  `scripts/shell/*.sh` driven by `launchd` on macOS,
+  `scripts/windows/*.ps1` driven by Task Scheduler on Windows, each
+  with a one-command installer (`install_tasks.sh` /
+  `install_tasks.ps1`). The two sets of launchers mirror each other
+  1:1 — see "Running it" below. Linux isn't supported out of the box:
+  the launchers hardcode macOS's `/usr/local/bin/claude` path and
+  `weekly_report_run.sh` uses BSD `date -v`, so both need changing
+  before `cron` will work — small, welcome PRs if you do it.
 
 ## How it works
 
