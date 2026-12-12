@@ -39,11 +39,12 @@ cd "$REPO_ROOT" || exit 1
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
 bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
+CLAUDE_BIN="$(bash "$REPO_ROOT/scripts/shell/find_claude.sh")" || exit 1
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
 WARMUP_PROMPT="This is a minimal warm-up cycle -- its only purpose is to start a fresh Claude usage session window at a fixed, early time (5:30am PT) rather than whenever the next real request happens to land, so the window resets by ~10:30am PT, well before the 11:50am/12:15pm/12:40pm Swing/Momentum Execution/Monitor cron cluster. Do NOT call any MCP or Robinhood tool, do NOT write, edit, or commit any file, do NOT read tasks/MOMENTUM_SCAN_TASK.md/MOMENTUM_EXECUTION_TASK.md/SWING_TASK.md/MONITOR_TASK.md or any trading log/config -- this cycle must stay fully decoupled from the trading pipeline. The only thing to do: run TZ='America/Chicago' date +'%Y-%m-%d %A' via Bash, read config/strategies/momentum_trade_rules.json's market_calendar.closed_dates_2026 list (a local file read, nothing external), and state in one short sentence whether today is a trading day (not a Saturday/Sunday and not in that list). Keep the response as short as possible -- no further elaboration needed."
 
-/usr/local/bin/claude -p "$WARMUP_PROMPT" \
+"$CLAUDE_BIN" -p "$WARMUP_PROMPT" \
   --dangerously-skip-permissions \
   --max-budget-usd 1 \
   --output-format text \

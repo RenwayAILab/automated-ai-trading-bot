@@ -28,6 +28,7 @@ Set-Location -Path $RepoRoot
 $LogDir = Join-Path $RepoRoot 'logs\runtime'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 & (Join-Path $PSScriptRoot 'ensure_state_dirs.ps1')
+$ClaudeBin = & (Join-Path $PSScriptRoot 'find_claude.ps1')
 $Stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 
 $LogFile = Join-Path $LogDir "vix-watch-$Stamp.log"
@@ -56,5 +57,5 @@ Run a VIX-only check, NOT a trading cycle -- no task spec, no positions, no orde
 If VIX quote data is temporarily unavailable, do not guess or carry forward a stale value as if it were fresh -- leave state_file unchanged, log the failure in your final text output, and exit.
 "@
 
-& claude -p $BasePrompt --dangerously-skip-permissions --max-budget-usd 2 --output-format text *>> $LogFile
+& $ClaudeBin -p $BasePrompt --dangerously-skip-permissions --max-budget-usd 2 --output-format text *>> $LogFile
 Add-Content -Path $LogFile -Value "exit_code=$LASTEXITCODE"

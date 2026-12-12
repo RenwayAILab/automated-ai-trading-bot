@@ -15,6 +15,7 @@ cd "$REPO_ROOT" || exit 1
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
 bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
+CLAUDE_BIN="$(bash "$REPO_ROOT/scripts/shell/find_claude.sh")" || exit 1
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 FRIDAY=$(date +"%Y-%m-%d")
 MONDAY=$(date -v-4d +"%Y-%m-%d")
@@ -46,7 +47,7 @@ REPORT_PROMPT="Write this week's combined weekly trading report to reports/weekl
 
 Quote actual logged/pulled numbers precisely -- don't estimate or round anything a source already states exactly, except where Section 1 explicitly calls for an approximation (and label it as such). Get a real timestamp (TZ='$DEPLOY_TZ' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, or last week's reports/weekly file can't be found (skip Section 1's comparison table rather than guessing, but still write Sections 2-4 and clearly flag what's missing), still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results."
 
-/usr/local/bin/claude -p "$REPORT_PROMPT" \
+"$CLAUDE_BIN" -p "$REPORT_PROMPT" \
   --dangerously-skip-permissions \
   --max-budget-usd 15 \
   --output-format text \

@@ -16,6 +16,7 @@ cd "$REPO_ROOT" || exit 1
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
 bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
+CLAUDE_BIN="$(bash "$REPO_ROOT/scripts/shell/find_claude.sh")" || exit 1
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 TODAY=$(date +"%Y-%m-%d")
 
@@ -65,7 +66,7 @@ Per the DOCUMENT STRUCTURE note above: any ownership-check surprise, data-integr
 
 Quote the actual logged numbers precisely -- don't estimate or round anything the log already states exactly. Get a real timestamp (TZ='$DEPLOY_TZ' date +'%Y-%m-%d %H:%M:%S') for the report's own closing timestamp line. reports/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account reports stay local-only -- do NOT commit or push this file; write and save it locally and stop. If a needed tool is unavailable, still write and save whatever you can, and clearly report exactly what failed rather than silently giving up or fabricating results."
 
-/usr/local/bin/claude -p "$REPORT_PROMPT" \
+"$CLAUDE_BIN" -p "$REPORT_PROMPT" \
   --dangerously-skip-permissions \
   --max-budget-usd 8 \
   --output-format text \

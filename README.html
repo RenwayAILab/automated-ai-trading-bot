@@ -304,10 +304,14 @@ Lab</strong> and link back to this project.</p>
   <code>scripts/windows/*.ps1</code> driven by Task Scheduler on Windows, each
   with a one-command installer (<code>install_tasks.sh</code> /
   <code>install_tasks.ps1</code>). The two sets of launchers mirror each other
-  1:1 — see "Running it" below. Linux isn't supported out of the box:
-  the launchers hardcode macOS's <code>/usr/local/bin/claude</code> path and
-  <code>weekly_report_run.sh</code> uses BSD <code>date -v</code>, so both need changing
-  before <code>cron</code> will work — small, welcome PRs if you do it.</p>
+  1:1 — see "Running it" below. The launchers locate the <code>claude</code> CLI
+  themselves (<code>scripts/shell/find_claude.sh</code> /
+  <code>scripts/windows/find_claude.ps1</code>, overridable with a <code>CLAUDE_BIN</code>
+  environment variable), so no path needs hand-editing wherever it's
+  installed. Linux isn't packaged or tested, but the only known blocker
+  is BSD <code>date -v</code> in <code>weekly_report_run.sh</code>; replace the plists with
+  <code>cron</code> entries and that one call, and the rest is portable <code>bash</code> —
+  a small, welcome PR if you do it.</p>
 </li>
 </ul>
 <h2 id="how-it-works">How it works</h2>

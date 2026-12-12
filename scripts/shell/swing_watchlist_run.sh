@@ -35,6 +35,7 @@ cd "$REPO_ROOT" || exit 1
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
 bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
+CLAUDE_BIN="$(bash "$REPO_ROOT/scripts/shell/find_claude.sh")" || exit 1
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
 BASE_PROMPT="Run a WATCHLIST-ONLY partial cycle of tasks/SWING_TASK.md now -- NOT a full Step 0-4 cycle. Read config/strategies/swing_trade_rules.json and logs/jsonl/swing/trade_log_swing.jsonl fresh (never cached). Scope, precisely:
@@ -46,7 +47,7 @@ BASE_PROMPT="Run a WATCHLIST-ONLY partial cycle of tasks/SWING_TASK.md now -- NO
 
 Log this clearly as a distinct partial-cycle type so it's never confused with a full signal/sizing cycle when read back later: a top-level entry with \"stage\": \"watchlist_only_run_note\", \"cycle_type\": \"watchlist_only\", plus candidates_considered/new_breakout_flags/watchlist_candidates_processed/watchlist_triggers counts and a plain-English note. Do NOT log a normal \"cycle_summary\" line (that implies a full Step 0-4 cycle ran, which would mislead the daily report's cycle-counting). After logging to logs/jsonl/swing/trade_log_swing.jsonl and regenerating logs/md/swing/trade_log_swing_recent.md -- if nothing new triggered, still log the watchlist_only_run_note, never skip the log write entirely. logs/ is gitignored -- this repo is meant to be shared across more than one person's own account/deployment, so per-account trade logs stay local-only -- do NOT commit or push these files; writing them locally is the complete end of this run."
 
-/usr/local/bin/claude -p "$BASE_PROMPT" \
+"$CLAUDE_BIN" -p "$BASE_PROMPT" \
   --dangerously-skip-permissions \
   --max-budget-usd 4 \
   --output-format text \

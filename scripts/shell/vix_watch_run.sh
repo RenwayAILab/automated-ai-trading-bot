@@ -29,6 +29,7 @@ cd "$REPO_ROOT" || exit 1
 LOGDIR="$REPO_ROOT/logs/runtime"
 mkdir -p "$LOGDIR"
 bash "$REPO_ROOT/scripts/shell/ensure_state_dirs.sh"
+CLAUDE_BIN="$(bash "$REPO_ROOT/scripts/shell/find_claude.sh")" || exit 1
 STAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 
 # config/local/setup.json's TZ field (default America/Los_Angeles) -- used below for
@@ -46,7 +47,7 @@ BASE_PROMPT="Run a VIX-only check, NOT a trading cycle -- no task spec, no posit
 
 If VIX quote data is temporarily unavailable, do not guess or carry forward a stale value as if it were fresh -- leave state_file unchanged, log the failure in your final text output, and exit."
 
-/usr/local/bin/claude -p "$BASE_PROMPT" \
+"$CLAUDE_BIN" -p "$BASE_PROMPT" \
   --dangerously-skip-permissions \
   --max-budget-usd 2 \
   --output-format text \

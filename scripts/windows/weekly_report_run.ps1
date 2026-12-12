@@ -25,6 +25,7 @@ Set-Location -Path $RepoRoot
 $LogDir = Join-Path $RepoRoot 'logs\runtime'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 & (Join-Path $PSScriptRoot 'ensure_state_dirs.ps1')
+$ClaudeBin = & (Join-Path $PSScriptRoot 'find_claude.ps1')
 $Stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 
 $Friday = Get-Date -Format 'yyyy-MM-dd'
@@ -68,7 +69,7 @@ Quote actual logged/pulled numbers precisely -- don't estimate or round anything
 
 $LogFile = Join-Path $LogDir "weekly-report-$Stamp.log"
 
-& claude -p $ReportPrompt --dangerously-skip-permissions --max-budget-usd 15 --output-format text *>> $LogFile
+& $ClaudeBin -p $ReportPrompt --dangerously-skip-permissions --max-budget-usd 15 --output-format text *>> $LogFile
 Add-Content -Path $LogFile -Value "exit_code=$LASTEXITCODE"
 
 # Email the report file directly off disk -- same deterministic pattern as
