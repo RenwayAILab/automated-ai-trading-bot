@@ -615,6 +615,15 @@ adapting before changing its time.
 
 ### Example output
 
+> **Two complete real reports** from live deployments are checked in
+> under [`examples/`](examples/) — an 11-week period report (−3.47%, vs.
+> SPY −4.63% / QQQ −8.38%) and a fresh account's first two weeks
+> (+6.18%), with benchmark tables, trade counts, caveats and the
+> operational failures intact. Account balances are scaled to a round
+> $5,000 base; returns, percentages, trade counts, dates and symbols are
+> real. The inline snippets below show the *format*; those files show
+> the format filled in.
+
 **Momentum — thesis record** (one JSON line per candidate in
 `operations/pending/pending_proposals.jsonl`):
 
