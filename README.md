@@ -36,6 +36,13 @@ This is a template/framework extracted from a real, live deployment.
 Adapt it, don't just run it blind — read "What this does and doesn't
 solve" below before pointing it at real money.
 
+> **Download:** [`renway-ai-lab-trader.zip`](https://s3.us-east-1.amazonaws.com/lab.renwayai.beta/trader/renway-ai-lab-trader.zip) — a packaged snapshot
+> of this repo, if you'd rather not use `git`. It contains the code,
+> config templates, and task specs only; no trading data, logs, or
+> credentials. This is a **temporary early-access link** and may move
+> or go away — for anything long-lived, clone the repo instead so
+> `git pull` keeps you up to date.
+
 > If you build on this, a star, a fork, or a link back to this repo is
 > always appreciated. Contributions — a new strategy sleeve, a fix, or
 > any other improvement — are welcome via pull request, and any
@@ -423,7 +430,7 @@ field-level examples are further down in Example output.
     **Fork** it — keeps a link back here and an easy "Sync fork" button
     for updates.
 - **Running locally (recommended)**: skip this — just clone or
-  download the repo; state lives on local disk, gitignored by default,
+  [download the zip](https://s3.us-east-1.amazonaws.com/lab.renwayai.beta/trader/renway-ai-lab-trader.zip); state lives on local disk, gitignored by default,
   but your machine needs to be on and available at each scheduled run
   time.
 

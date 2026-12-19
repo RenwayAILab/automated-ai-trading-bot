@@ -40,6 +40,17 @@ def _inline(text: str) -> str:
     ), text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
+    # [label](url) -> anchor. Applied after emphasis so bold/italic inside the
+    # label still renders; & is already entity-escaped above, which is what an
+    # href wants anyway. Only http(s) links, so a stray [x](y) can't emit
+    # javascript:/data: into an email.
+    text = re.sub(
+        r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+        lambda m: (
+            f'<a href="{m.group(2)}" style="color:#0969da;">{m.group(1)}</a>'
+        ),
+        text,
+    )
     return _color_numbers(text)
 
 

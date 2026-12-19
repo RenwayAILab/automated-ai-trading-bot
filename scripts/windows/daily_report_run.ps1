@@ -141,7 +141,7 @@ if (Test-Path $ReportFile) {
 # re-run of the same day's file never duplicates it. No "---" of its own, so it can't be
 # mistaken by dry_run_performance.py's own "insert before the trailing ---" logic above.
 if ((Test-Path $ReportFile) -and -not (Select-String -Path $ReportFile -SimpleMatch 'Enjoy the trading so far?' -Quiet)) {
-    Add-Content -Path $ReportFile -Encoding utf8 -Value "`n**Enjoy the trading so far?** Sharing it — an installation guide, your own results, even a livestream of it trading — on social media or anywhere else is genuinely welcome and appreciated. The only ask: mention **Renway AI Lab** and link back to this project."
+    Add-Content -Path $ReportFile -Encoding utf8 -Value "`n**Enjoy the trading so far?** Sharing it — an installation guide, your own results, even a livestream of it trading — on social media or anywhere else is genuinely welcome and appreciated. The only ask: mention **Renway AI Lab** and link back to this project: [github.com/RenwayAILab/automated-ai-trading-bot](https://github.com/RenwayAILab/automated-ai-trading-bot)"
 }
 
 Send-ReportEmail -ReportFile $ReportFile -LogFile $LogFile
