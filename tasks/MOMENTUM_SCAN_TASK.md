@@ -653,6 +653,24 @@ Momentum Execution (Step 7) as the secondary within-tier tie-break, after
 `risk_flags` — a disclosed "room in the setup" proxy, not a fair-value
 calc. Omit for `avoid`/`exit_existing`.
 
+**Also include `current_price` itself** on every `direction: "long"`
+thesis line — the exact same Step-1 historicals-derived value just used
+above to compute `pct_below_52wk_high`, now additionally persisted onto
+the record under its own field name (not just folded into that ratio
+and discarded). **Added 2026-12-24, closing a real gap**: this value
+was computed every run but never actually written into the `thesis`
+JSON line, so it silently went missing from every candidate's record
+from 2026-12-18 through 2026-12-24 inclusive. Momentum Execution's
+`entry_gate.py` (that task's Step 7) requires it verbatim as
+`--thesis-price` for its price-staleness/entry-gap check, for every
+buy-side candidate — new entry or top-up alike, not just new ones. With
+the field missing, `entry_gate.py` cannot run at all for that candidate
+(not a conviction or price rejection — a data-completeness failure),
+and it silently blocked every affected new-entry candidate for a week
+(PANW, CEG, AVGO, AMD, ANET) before being traced back to this instruction
+never having said to write it down. Omit for `avoid`/`exit_existing`,
+same as `risk_flags`/`pct_below_52wk_high`.
+
 **Include a `sources` field** listing outlet name + URL for every search
 result that informed this thesis (e.g.
 `["Reuters: https://...", "Company Q2 press release: https://..."]`) —
