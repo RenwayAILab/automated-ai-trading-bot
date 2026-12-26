@@ -38,3 +38,26 @@ These are public versions of internal reports:
 Neither report is a track record. 11 weeks is one market regime and two
 weeks is an anecdote — each report says so in its own caveats section,
 and those sections are the part worth reading first.
+
+## Weekly report examples
+
+The two reports above are multi-week narrative write-ups. These two
+are a single native **weekly** report straight from the pipeline's own
+format (Sections 1–4, orders tables, outstanding items carried week to
+week) — what actually lands in `reports/weekly/` every Thursday/Friday,
+rather than a retrospective summary.
+
+| File | Deployment | Week | Result |
+|---|---|---|---|
+| [`weekly_2026-12-21_to_2026-12-25_account-a.md`](weekly_2026-12-21_to_2026-12-25_account-a.md) | Account A (seasoned) | 2026-12-21 → 2026-12-25 | **+0.73%** (SPY +1.75%, QQQ +0.42%) |
+| [`weekly_2026-12-21_to_2026-12-25_account-b.md`](weekly_2026-12-21_to_2026-12-25_account-b.md) | Account B (fresh) | 2026-12-21 → 2026-12-25 | **+1.68%** (SPY +1.77%, QQQ +0.43%) |
+
+Same account pair as the period reports above, pulled straight from
+each deployment's real `reports/weekly/` output for the week
+immediately **after** those reports' own periods end (2026-12-21 →
+2026-12-25). Each uses the *same* $5,000 normalization as its period
+report — last Friday's close (12-18) here is set to that report's own
+ending balance ($4,826.50 for account A, $5,309.18 for account B)
+rather than resetting to a fresh $5,000 — so these four reports read
+as one continuous dollar trajectory per account, not two disconnected
+normalizations.
