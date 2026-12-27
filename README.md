@@ -529,6 +529,16 @@ field-level examples are further down in Example output.
    hand, after you've reviewed enough dry-run cycles of that sleeve to
    trust its output, and don't feel obligated to go live on both
    sleeves at the same time.
+9. Optional: to get the daily/weekly report emailed to you instead of
+   just written to `reports/`, copy `config/local/email.env.example`
+   to `config/local/email.env` (gitignored, same as `setup.json`) and
+   fill in `SMTP_USER`/`SMTP_APP_PASSWORD` (a Gmail address + an
+   [App Password](https://myaccount.google.com/apppasswords), not your
+   normal password — any other SMTP provider works too, just adjust
+   `SMTP_HOST`/`SMTP_PORT`) and `REPORT_TO_EMAIL`. Entirely optional —
+   if `config/local/email.env` doesn't exist, `daily_report_run.sh`/
+   `weekly_report_run.sh` just skip the email step and leave the
+   report file in place.
 
 ## Running it
 
