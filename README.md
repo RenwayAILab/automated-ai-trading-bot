@@ -625,14 +625,23 @@ adapting before changing its time.
 
 ### Example output
 
-> **Two complete real reports** from live deployments are checked in
-> under [`examples/`](examples/) — an 11-week period report (−3.47%, vs.
-> SPY −4.63% / QQQ −8.38%) and a fresh account's first two weeks
-> (+6.18%), with benchmark tables, trade counts, caveats and the
-> operational failures intact. Account balances are scaled to a round
-> $5,000 base; returns, percentages, trade counts, dates and symbols are
-> real. The inline snippets below show the *format*; those files show
-> the format filled in.
+> **Four complete real reports** from live deployments are checked in
+> under [`examples/`](examples/) — two multi-week period write-ups (an
+> 11-week run at −3.47%, vs. SPY −4.63% / QQQ −8.38%, and a fresh
+> account's first two weeks at +6.18%) plus a native single-**weekly**
+> report from each of those same two accounts, straight from the
+> pipeline's own Section 1–4 format. All four have benchmark tables,
+> trade counts, caveats, and operational failures intact. Account
+> balances are scaled to a round $5,000 base; returns, percentages,
+> trade counts, dates and symbols are real. The inline snippets below
+> show the *format*; those files show the format filled in.
+
+**Running your own deployment?** Post your daily or weekly report (full
+or abbreviated, real numbers or scaled — your call) in
+[Discussions → Share Your Results](https://github.com/orgs/RenwayAILab/discussions/categories/share-your-results).
+Seeing how this performs across different accounts, watchlists, and
+market stretches is more informative than any single deployment's own
+track record — including the ones in `examples/` above.
 
 **Momentum — thesis record** (one JSON line per candidate in
 `operations/pending/pending_proposals.jsonl`):
